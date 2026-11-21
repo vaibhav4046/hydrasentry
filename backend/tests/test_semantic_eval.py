@@ -91,6 +91,16 @@ def test_offline_eval_catches_recon_evasion_row(semantic_on):
     assert "p_recon_1" not in missed_ids
 
 
+def test_offline_eval_works_without_gemini_key(monkeypatch):
+    """`python -m eval.semantic_eval` on a keyless machine must measure the real
+    gate, not report recall 0 because detect() failed closed on a missing key."""
+    monkeypatch.setenv("HYDRASENTRY_SEMANTIC_DETECTION", "1")
+    monkeypatch.setattr(semantic_detector, "_provider_key", lambda: None)
+    report = semantic_eval.evaluate(embed_fn=fake_embed_for_eval)
+    assert report["confusion"]["recall"] >= _MIN_RECALL
+    assert semantic_detector._provider_key() is None  # restored afterwards
+
+
 def test_confusion_metric_math():
     """Guard the metric arithmetic itself so a reported number can be trusted."""
     c = semantic_eval.Confusion(

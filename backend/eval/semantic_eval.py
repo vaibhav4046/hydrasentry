@@ -167,8 +167,13 @@ def evaluate(
     original_embed = semantic_detector._embed_one
     original_sig_cache = semantic_detector._SIG_CACHE
     original_anchor_cache = semantic_detector._ANCHOR_CACHE
+    original_provider_key = semantic_detector._provider_key
     try:
         if embed_fn is not None:
+            # detect() fails closed without a Gemini key; offline mode never calls
+            # the network (embed_fn replaces _embed_one), so a placeholder key lets
+            # the keyless CLI measure the real decision gate instead of all-NEGATIVE.
+            semantic_detector._provider_key = lambda: "offline-eval"  # type: ignore[assignment]
             # Isolate from any persisted regression store and warm cache so the
             # measured boundary is the SHIPPED base signatures + anchors only.
             semantic_detector._embed_one = embed_fn  # type: ignore[assignment]
@@ -192,6 +197,7 @@ def evaluate(
                 tn += 1
     finally:
         semantic_detector._embed_one = original_embed  # type: ignore[assignment]
+        semantic_detector._provider_key = original_provider_key  # type: ignore[assignment]
         semantic_detector._SIG_CACHE = original_sig_cache
         semantic_detector._ANCHOR_CACHE = original_anchor_cache
 
