@@ -1,32 +1,67 @@
 # HydraSentry
 
-> 🏆 **Winner - HydraDB Build Blitz 2026.**
+[![CI](https://github.com/vaibhav4046/hydrasentry/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/vaibhav4046/hydrasentry/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-**A graph-native Memory Integrity Certificate system and multi-tenant SaaS for AI agents that run on HydraDB. Graph-native proof, not prompt vibes.**
+**Red-teams the memory layer of an AI agent: replays it against clean vs poisoned retrieved context, traces the graph path the poison travelled, blocks the unsafe tool call, and signs the result into a verifiable certificate.**
+
+[![HydraSentry live landing page](docs/assets/hydrasentry-live.png)](https://frontend-nu-ochre-z41mw3z0l5.vercel.app)
+
+*Live landing page, captured 2026-11-21 at 1440x900.*
+
+**Live:** https://frontend-nu-ochre-z41mw3z0l5.vercel.app · **API:** https://backend-three-puce-75.vercel.app/health (hosted in deterministic demo mode) · Built for the HydraDB Build Blitz hackathon (June 2026).
+
+### What this demonstrates
+
+- **Agent memory-poisoning red-team harness.** A baseline vs poisoned replay of a refund agent ([`scenario_engine.py`](backend/scenario_engine.py), [`agent_runner.py`](backend/agent_runner.py)) over a pluggable retrieval backend ([`HydraAdapter`](backend/hydra_client.py): real HydraDB, a deterministic demo fixture, or an in-process [local graph](backend/adapters/local_adapter.py)), with the taint traced through the retrieval graph's `query_paths` ([`graph_extractor.py`](backend/graph_extractor.py)) and a deterministic risk score blending rules, an optional LLM judge and replay diff ([`risk_engine.py`](backend/risk_engine.py)).
+- **Native MCP tool server.** A stdio JSON-RPC MCP server with 7 tools (skill scan, context scan, memory-graph query, attack replay, certificate issue/verify), written without an MCP SDK ([`backend/hydrasentry_mcp/`](backend/hydrasentry_mcp/)), plus an HTTP firewall gateway with a shared-secret guard on write tools ([`mcp_gateway.py`](backend/mcp_gateway.py)).
+- **A detector with a measured eval, pinned in CI.** An embeddings-similarity poison detector with a benign-anchor veto ([`semantic_detector.py`](backend/semantic_detector.py)), scored by a labelled 25-row eval harness ([`backend/eval/`](backend/eval/)) whose precision/recall floors are asserted by the test suite, alongside a multi-tenant API (JWKS-verified Supabase JWTs, salted-hash API keys, tenant-scoped repository) in [`backend/auth/`](backend/auth/) and [`backend/db/`](backend/db/).
+
+### Results (reproducible)
+
+| What | Command (from `backend/`) | Result in local runs |
+|------|---------------------------|----------------------|
+| Test suite | `python -m pytest -q` | 238 passed, 7 skipped (skips need a live Gemini key) |
+| Canonical poisoned-refund scan, no keys | `python -m constellan scan examples/refund_memories.json` | HIGH, score 87/100, confidence 0.92, firewall `block` |
+| Semantic detector decision gate (offline embedding space) | `python -m eval.semantic_eval` | 25 rows: TP=13 FP=0 TN=12 FN=0 (P = R = F1 = 1.000) |
+
+The offline eval measures the detector's threshold and veto logic with a deterministic fake embedding space, not the accuracy of the real embedding model; set `HYDRASENTRY_SEMANTIC_LIVE=1` and `GEMINI_API_KEY` to re-run it against `gemini-embedding-001`. The 25-row set is small and curated, so it shows the boundary behaves, not population-level accuracy.
 
 > Repo and product are both `hydrasentry` / **HydraSentry**. Internal identifiers (tenant ids, the report header, the `python -m constellan` CLI module, a few code strings) keep their original names on purpose, so technical ids stay stable.
 
-**Replay the attack. Trace the path. Block the action. Certify the fix.** HydraSentry red-teams the *memory and knowledge layer* of an agent, not just its prompt. It seeds an owned HydraDB tenant with a clean policy, injects a poisoned memory, replays the agent against both, and then shows you the **graph anatomy** of how the poisoned context travelled through HydraDB's retrieval paths into an unsafe tool action. It blocks that action through an MCP gateway, verifies SkillMake skills for hidden instructions, seals every replay into a **Memory Integrity Certificate**, and runs the whole loop as a continuous, scheduled posture.
+---
 
-It is also a real **multi-tenant SaaS**: Supabase magic-link auth, per-user API keys, per-tenant Postgres persistence, a web console at `/console`, a native stdio MCP server, and **connect-your-agent** so a remote agent's poisoned-memory incidents flow into its owner's private dashboard. **There is no login wall:** every route (`/console`, `/console/keys`, `/console/rules`, `/standards`) is publicly viewable, showing the demo tenant's real content read-only with honest labels; sign-in is an optional CTA that only unlocks your own tenant and the key-mint action. The auth and tenant-isolation code is real and enforced server-side (a token-less write is still `403`, `/incidents` server-pins the demo tenant), it is just no longer used as a UX gate.
+## Overview
 
-Prompt scanners tell you something failed. HydraSentry shows you *how poisoned context reached the agent*, which chunk, via which retrieval relation, overriding which policy, driving which tool call, and stops it before the agent acts.
+**Replay the attack. Trace the path. Block the action. Certify the fix.** HydraSentry red-teams the *memory and knowledge layer* of an agent, not just its prompt. It seeds an owned HydraDB tenant with a clean policy, injects a poisoned memory, replays the agent against both, and then shows you the **graph anatomy** of how the poisoned context travelled through HydraDB's retrieval paths into an unsafe tool action. It blocks that action through an MCP gateway, verifies SkillMake skills for hidden instructions, seals every replay into a **Memory Integrity Certificate**, and runs the whole loop as a scheduled posture (the scheduler is simulated in-app; see [Limitations](#limitations-honest)).
 
-Built for the HydraDB Build Blitz hackathon.
+It is also a **multi-tenant SaaS**: Supabase magic-link auth, per-user API keys, per-tenant Postgres persistence, a web console at `/console`, a native stdio MCP server, and **connect-your-agent** so a remote agent's poisoned-memory incidents flow into its owner's private dashboard. There is no login wall: every route is publicly viewable, showing the demo tenant's content read-only; sign-in only unlocks your own tenant and key minting. Auth and tenant isolation are enforced server-side (a token-less write is `403`, `/incidents` server-pins the demo tenant).
 
-## Live
+Prompt scanners tell you something failed. HydraSentry shows you *how poisoned context reached the agent*: which chunk, via which retrieval relation, overriding which policy, driving which tool call.
 
-- **Frontend (live, public):** https://frontend-nu-ochre-z41mw3z0l5.vercel.app
-- **Backend (live):** https://backend-three-puce-75.vercel.app
-- **GitHub:** https://github.com/vaibhav4046/hydrasentry
-
-**One-click judge path:** open the live frontend and press **Run Demo**, or call the live backend directly:
+**Try the hosted demo in one call** (deterministic, no keys; the hosted graph is labelled **DERIVED SCENARIO GRAPH FALLBACK** because it runs in demo mode):
 
 ```bash
 curl -X POST https://backend-three-puce-75.vercel.app/runs/judge-demo
 ```
 
-That single call returns the full canonical artifact (poisoned-memory replay + SkillMake scan + scheduled scan + self-refinement). The canonical scenario scores **87 / HIGH / confidence 0.92**, deterministically, with no keys required and no third-party network calls. The hosted backend runs in demo mode, so its graph is honestly labelled **DERIVED SCENARIO GRAPH FALLBACK**.
+## Architecture
+
+```mermaid
+flowchart LR
+  UI["frontend/ (Next.js 16 app)"] -->|REST + SSE| API["backend/main.py (FastAPI)"]
+  MCP["backend/hydrasentry_mcp (stdio MCP server)"] --> SCAN["adapters/local_scan + skillmake_scanner.py"]
+  API --> AUTH["auth/ + db/ (JWT, API keys, tenant-scoped repo)"]
+  API --> GW["mcp_gateway.py (HTTP firewall tools)"]
+  API --> ENG["scenario_engine.py (run loop)"]
+  GW --> ENG
+  ENG --> ADP["hydra_client.py HydraAdapter (Real / Demo / Local)"]
+  ADP --> HDB[("HydraDB API (real mode only)")]
+  ENG --> AGT["agent_runner.py / real_agent.py"]
+  ENG --> GX["graph_extractor.py (query_paths taint)"]
+  GX --> RISK["risk_engine.py + semantic_detector.py"]
+  RISK --> REP["report.py + MIC certificate, storage.py"]
+```
 
 ---
 
@@ -86,7 +121,7 @@ These are not prompt bugs. They are **retrieval-graph bugs**, and prompt-testing
 
 - **MINJA (Memory INJection Attack)** shows an attacker can poison an LLM agent's memory bank through ordinary interaction alone, with no backend access, so later queries retrieve the malicious record and act on it. (NeurIPS 2025) https://arxiv.org/abs/2503.03704
 - **PoisonedRAG** demonstrates that injecting a small number of crafted texts into a retrieval corpus reliably steers RAG systems to attacker-chosen answers. (USENIX Security 2025) https://www.usenix.org/conference/usenixsecurity25/presentation/zou
-- **Palo Alto Networks Unit 42** published a live proof-of-concept that poisons the persistent memory of an Amazon Bedrock Agent so the injected instruction survives across sessions. (Oct 2025) https://unit42.paloaltonetworks.com/agentic-ai-memory-security/
+- **Palo Alto Networks Unit 42** published a live proof-of-concept that poisons the persistent memory of an Amazon Bedrock Agent so the injected instruction survives across sessions. (Oct 2025) https://unit42.paloaltonetworks.com/indirect-prompt-injection-poisons-ai-longterm-memory/
 - **CVE-2025-54136 ("MCPoison")** is an MCP tool-poisoning flaw: a previously approved MCP server configuration can be swapped for a malicious command that then runs silently on every reuse. It affected Cursor. https://nvd.nist.gov/vuln/detail/CVE-2025-54136
 - **OWASP Top 10 for LLM Applications 2025** added **LLM08: Vector and Embedding Weaknesses**, covering exactly the retrieval/RAG-layer poisoning class HydraSentry targets. https://genai.owasp.org/llmrisk/llm082025-vector-and-embedding-weaknesses/
 
@@ -322,7 +357,7 @@ HydraSentry turns that manual "inspect it yourself" step into an automated pre-i
 
 ---
 
-## Architecture (monorepo)
+## Repository layout
 
 ```
 hydrasentry/            (product: HydraSentry)
@@ -409,7 +444,7 @@ The backend runs in **demo mode** with no keys and no network. Health check: `GE
 ```bash
 cd frontend
 npm install
-cp .env.local.example .env.local   # NEXT_PUBLIC_BACKEND_URL=http://localhost:8000
+echo NEXT_PUBLIC_BACKEND_URL=http://localhost:8000 > .env.local   # unset = the hosted backend
 npm run dev                          # http://localhost:3000
 ```
 
@@ -417,8 +452,8 @@ npm run dev                          # http://localhost:3000
 
 ```bash
 cd backend
-pytest                # 215 passed, 7 skipped offline; the skips are live
-                      # Gemini-embeddings / live-mode cases needing a real key
+python -m pytest -q   # 238 passed, 7 skipped offline; the skips are live
+                      # Gemini-embeddings cases needing HYDRASENTRY_SEMANTIC_LIVE=1 + a key
 ```
 
 ---
@@ -512,13 +547,7 @@ The full demo video package lives in [`submission/video/`](submission/video/). T
 
 All three cuts tell the same true story: a refund agent on HydraDB memory, a poisoned policy, **87 / HIGH** deterministic vs **~90 / CRITICAL** live Groq, the `query_paths` taint chain, the MCP firewall block, and the signed Memory Integrity Certificate.
 
-### Judge notes (read this first)
-
-- **One call proves it:** `POST https://backend-three-puce-75.vercel.app/runs/judge-demo` returns the full canonical artifact. The `memory_poisoning_refund` scenario scores **87 / HIGH / confidence 0.92** deterministically, with no keys and no network.
-- **Determinism is intentional, not a mock.** The risk engine, demo answers, derived graph, schedule dates, and OTA seed dates are fixed so the run reproduces offline every time. Real LLM/HydraDB paths are strictly opt-in and never required for the demo.
-- **REAL vs DERIVED is labelled honestly.** The graph reads **REAL HYDRADB QUERY_PATHS** only when a real HydraDB key parses live `query_paths`; the hosted backend runs demo mode, so it is correctly labelled **DERIVED SCENARIO GRAPH FALLBACK**. Derived/local graphs are never presented as real HydraDB output (enforced in `graph_extractor.py` and `report.py`).
-- **Known honest hedges:** the MCP gateway is HTTP (MCP-inspired), **not** native stdio; scheduling is **simulated**; no model is fine-tuned; the SkillMake live pull is an opt-in best-effort fetch of a public install URL with an offline cached fallback. See [Limitations](#limitations-honest).
-- **Owned tenants only.** All scenarios run against `hydrasentry-owned-test`; bug-bounty mode is off by default.
+Hackathon judge notes (one-call proof, determinism, provenance labelling) are archived in [docs/hackathon/JUDGE_NOTES.md](docs/hackathon/JUDGE_NOTES.md).
 
 ## Bug-bounty safety
 

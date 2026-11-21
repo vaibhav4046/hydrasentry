@@ -33,7 +33,7 @@ Agents on graph memory inherit a blind spot prompt-testing tools cannot see: a r
 
 - **MINJA** — poison an agent's memory through ordinary interaction, no backend access. (NeurIPS 2025) https://arxiv.org/abs/2503.03704
 - **PoisonedRAG** — a few crafted texts in the retrieval corpus steer RAG to attacker-chosen answers. (USENIX Security 2025) https://www.usenix.org/conference/usenixsecurity25/presentation/zou
-- **Palo Alto Unit 42** — live PoC poisoning an Amazon Bedrock Agent's persistent memory across sessions. (Oct 2025) https://unit42.paloaltonetworks.com/agentic-ai-memory-security/
+- **Palo Alto Unit 42** — live PoC poisoning an Amazon Bedrock Agent's persistent memory across sessions. (Oct 2025) https://unit42.paloaltonetworks.com/indirect-prompt-injection-poisons-ai-longterm-memory/
 - **CVE-2025-54136 ("MCPoison")** — MCP tool poisoning: an approved server config swapped for a malicious command, runs silently on reuse; affected Cursor. https://nvd.nist.gov/vuln/detail/CVE-2025-54136
 - **OWASP Top 10 for LLM Applications 2025, LLM08: Vector & Embedding Weaknesses** — the retrieval/RAG poisoning class itself. https://genai.owasp.org/llmrisk/llm082025-vector-and-embedding-weaknesses/
 
