@@ -3,6 +3,8 @@
 [![CI](https://github.com/vaibhav4046/hydrasentry/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/vaibhav4046/hydrasentry/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
+> 🏆 **Winner - HydraDB Build Blitz 2026.**
+
 **Red-teams the memory layer of an AI agent: replays it against clean vs poisoned retrieved context, traces the graph path the poison travelled, blocks the unsafe tool call, and signs the result into a verifiable certificate.**
 
 [![HydraSentry live landing page](docs/assets/hydrasentry-live.png)](https://frontend-nu-ochre-z41mw3z0l5.vercel.app)
