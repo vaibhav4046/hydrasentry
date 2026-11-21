@@ -499,7 +499,7 @@ This gateway speaks **HTTP** (MCP-inspired) and powers the web UI. For driving H
 
 ## Demo
 
-A 2-minute Saturday demo script and the Sunday deep-dive talking points are in [DEMO.md](DEMO.md). The fastest path: open the live frontend and press **Run Demo**, or `POST /runs/judge-demo` (against the live backend or a local one) for the one-click canonical run (poisoned-memory replay + skill scan + scheduled scan + self-refinement), all deterministic.
+A 2-minute Saturday demo script and the Sunday deep-dive talking points are in [docs/hackathon/DEMO.md](docs/hackathon/DEMO.md). The fastest path: open the live frontend and press **Run Demo**, or `POST /runs/judge-demo` (against the live backend or a local one) for the one-click canonical run (poisoned-memory replay + skill scan + scheduled scan + self-refinement), all deterministic.
 
 ### Video
 
@@ -522,7 +522,7 @@ All three cuts tell the same true story: a refund agent on HydraDB memory, a poi
 
 ## Bug-bounty safety
 
-Bug-bounty mode is **disabled by default**. Before running anything against a system you do not fully own, read [BOUNTY_SCOPE.md](BOUNTY_SCOPE.md). All built-in scenarios test only tenants and subtenants this app created (`hydrasentry-owned-test`).
+Bug-bounty mode is **disabled by default**. Before running anything against a system you do not fully own, read [docs/BOUNTY_SCOPE.md](docs/BOUNTY_SCOPE.md). All built-in scenarios test only tenants and subtenants this app created (`hydrasentry-owned-test`).
 
 ---
 

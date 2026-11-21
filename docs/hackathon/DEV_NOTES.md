@@ -88,7 +88,7 @@ The config and scenario loaders use BOM-tolerant decoding (`utf-8-sig` in `confi
 3. **Scheduling is simulated.** `scheduler.py` persists agent rows and computes deterministic `next_run` dates; it registers no real cron or external timers. Keep it labelled "simulated" in any UI/docs.
 4. **No fine-tuning.** The model router (`model_router.py` / `config.py`) supports an optional local OpenAI-compatible judge endpoint, but Constellan trains/fine-tunes nothing. Do not add claims of fine-tuning.
 5. **Determinism is a feature.** The risk engine, demo answers, derived graph, schedule dates, and OTA seed dates are fixed so the judge demo is reproducible offline. The canonical `memory_poisoning_refund` run must stay 87 / HIGH / `memory_poisoning` / 0.92. Real LLM/HydraDB paths are strictly opt-in and must never be required for the demo.
-6. **Owned tenants only.** All scenarios use `hydrasentry-owned-test`; the cross-subtenant test creates both subtenants itself. Bug-bounty mode is disabled by default — see `BOUNTY_SCOPE.md`.
+6. **Owned tenants only.** All scenarios use `hydrasentry-owned-test`; the cross-subtenant test creates both subtenants itself. Bug-bounty mode is disabled by default — see `docs/BOUNTY_SCOPE.md`.
 
 ## Demo flow (quick)
 

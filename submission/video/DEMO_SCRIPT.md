@@ -74,7 +74,7 @@ Pre-warm and fallbacks
   deep-link `/results` after only the idle hero animation, it does not persist a
   run.
 - For the REAL graph badge in beat 9, pre-warm the owned HydraDB tenant about 90
-  seconds before recording (see `STAGE_RUNBOOK.md`). If it is cold, the badge
+  seconds before recording (see `docs/hackathon/STAGE_RUNBOOK.md`). If it is cold, the badge
   reads DERIVED SCENARIO GRAPH FALLBACK and that is fine, it is the honesty pitch.
 - For the connect-your-agent beat, open the Supabase magic-link email in a second
   window beforehand so the sign-in click is instant on camera.

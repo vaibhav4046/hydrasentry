@@ -100,7 +100,7 @@ against the live URLs.
 - [x] **README.md** **DONE** (product pitch, problem + citations, demo flow,
   architecture, REAL-vs-ROADMAP, local run, deployment, limitations, judge
   notes, connect-your-agent quickstart, OWASP ASI06 mapping).
-- [x] **SYSTEM_DESIGN.md** **DONE** (full SaaS architecture: auth, multi-tenancy,
+- [x] **docs/SYSTEM_DESIGN.md** **DONE** (full SaaS architecture: auth, multi-tenancy,
   persistence, security engine, MCP server, data model, request/auth flow,
   REAL-vs-roadmap per component).
 - [x] **LIVE_SCRIPT.md** **DONE** (90-second live attack, connect-your-agent
