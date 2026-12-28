@@ -7,11 +7,11 @@
 
 **Red-teams the memory layer of an AI agent: replays it against clean vs poisoned retrieved context, traces the graph path the poison travelled, blocks the unsafe tool call, and signs the result into a verifiable certificate.**
 
-[![HydraSentry live landing page](docs/assets/hydrasentry-live.png)](https://frontend-nu-ochre-z41mw3z0l5.vercel.app)
+[![HydraSentry live landing page](docs/assets/hydrasentry-live.png)](https://hydrasentry.vercel.app)
 
 *Live landing page, captured 2026-11-21 at 1440x900.*
 
-**Live:** https://frontend-nu-ochre-z41mw3z0l5.vercel.app · **API:** https://backend-three-puce-75.vercel.app/health (hosted in deterministic demo mode) · Built for the HydraDB Build Blitz hackathon (June 2026).
+**Live:** https://hydrasentry.vercel.app · **API:** https://backend-three-puce-75.vercel.app/health (hosted in deterministic demo mode) · Built for the HydraDB Build Blitz hackathon (June 2026).
 
 ### What this demonstrates
 
@@ -294,7 +294,7 @@ Migrations (`python -m db.migrate up|down|reset|seed|status`) are a reversible, 
 cd backend && pip install -e .      # provides: hydrasentry-mcp
 
 # 2) Sign in at /console with the magic link, then mint an API key (shown ONCE)
-#    https://frontend-nu-ochre-z41mw3z0l5.vercel.app/console
+#    https://hydrasentry.vercel.app/console
 
 # 3) Point your agent / MCP client at the backend with your key
 curl -X POST https://backend-three-puce-75.vercel.app/runs/real \
@@ -579,5 +579,5 @@ Bug-bounty mode is **disabled by default**. Before running anything against a sy
 
 ### Deployment
 
-- **Frontend (Vercel), live** at https://frontend-nu-ochre-z41mw3z0l5.vercel.app, built from `frontend/`. Set `NEXT_PUBLIC_BACKEND_URL` to the backend URL in the Vercel project settings.
+- **Frontend (Vercel), live** at https://hydrasentry.vercel.app, built from `frontend/`. Set `NEXT_PUBLIC_BACKEND_URL` to the backend URL in the Vercel project settings.
 - **Backend (Vercel), live** at https://backend-three-puce-75.vercel.app, running `APP_MODE=demo`. `render.yaml` is also provided as a Render Blueprint alternative (build `pip install -r requirements.txt`, start `uvicorn main:app --host 0.0.0.0 --port $PORT`, health-check `/health`). Provider and HydraDB keys are set in the host dashboard only for real mode. SQLite and `runs/*.json` are ephemeral on serverless/default filesystems.
